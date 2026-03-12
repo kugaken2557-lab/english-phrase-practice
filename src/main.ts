@@ -6,8 +6,6 @@ import { applyAppData, clampPhraseIndex, createInitialState, getCurrentPhrase, t
 import { TtsPlayer } from "./tts";
 import { clearMessages, getUiElements, renderState, setError, setStatus } from "./ui";
 
-const envApiKey = import.meta.env.VITE_GOOGLE_TTS_API_KEY?.trim() ?? "";
-
 async function bootstrap(): Promise<void> {
   const elements = getUiElements();
   const data = await loadAppData();
@@ -137,19 +135,9 @@ async function bootstrap(): Promise<void> {
       return;
     }
 
-    const apiKey = elements.apiKeyInput.value.trim() || envApiKey;
-    if (!apiKey) {
-      setError(
-        elements,
-        "Google TTS APIキーが未設定です。.env の VITE_GOOGLE_TTS_API_KEY を設定するか、入力欄にAPIキーを貼り付けてください。"
-      );
-      return;
-    }
-
     try {
       setStatus(elements, "音声を生成して再生しています...");
       await ttsPlayer.speak({
-        apiKey,
         text: currentPhrase.english,
         playbackSpeed: state.settings.playbackSpeed
       });

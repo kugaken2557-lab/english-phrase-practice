@@ -1,23 +1,7 @@
 ﻿type SynthesizeOptions = {
-  apiKey: string;
   text: string;
   playbackSpeed: number;
 };
-
-type GoogleTtsResponse = {
-  audioContent?: string;
-};
-
-function base64ToBlob(base64: string, mimeType: string): Blob {
-  const binary = window.atob(base64);
-  const bytes = new Uint8Array(binary.length);
-
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return new Blob([bytes], { type: mimeType });
-}
 
 export class TtsPlayer {
   private currentAudio: HTMLAudioElement | null = null;
@@ -46,23 +30,14 @@ export class TtsPlayer {
   async speak(options: SynthesizeOptions): Promise<void> {
     this.stop();
 
-    const response = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${options.apiKey}`, {
+    const response = await fetch("/api/tts", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        input: {
-          text: options.text
-        },
-        voice: {
-          languageCode: "en-US",
-          name: "en-US-Neural2-F"
-        },
-        audioConfig: {
-          audioEncoding: "MP3",
-          speakingRate: options.playbackSpeed
-        }
+        text: options.text,
+        playbackSpeed: options.playbackSpeed
       })
     });
 
@@ -73,16 +48,10 @@ export class TtsPlayer {
       } catch {
         details = "";
       }
-      throw new Error(`Google TTS APIの呼び出しに失敗しました。${details ? ` 詳細: ${details}` : ""}`);
+      throw new Error(`音声生成に失敗しました。${details ? ` 詳細: ${details}` : ""}`);
     }
 
-    const payload = (await response.json()) as GoogleTtsResponse;
-
-    if (!payload.audioContent) {
-      throw new Error("Google TTS APIから音声データを取得できませんでした。");
-    }
-
-    const audioBlob = base64ToBlob(payload.audioContent, "audio/mpeg");
+    const audioBlob = await response.blob();
     this.currentObjectUrl = URL.createObjectURL(audioBlob);
     this.currentAudio = new Audio(this.currentObjectUrl);
     this.currentAudio.playbackRate = options.playbackSpeed;

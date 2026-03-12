@@ -1,6 +1,6 @@
 ﻿# English Phrase Practice App
 
-CSVで読み込んだ英語フレーズを、ブラウザ上で1件ずつ表示し、Google Cloud Text-to-Speech APIで音声再生できる個人利用向けMVPです。アップロードしたCSVは複数保存でき、保存済みCSVの切り替えと削除にも対応しています。
+CSVで読み込んだ英語フレーズを、ブラウザ上で1件ずつ表示し、Google Cloud Text-to-Speech APIで音声再生できる個人利用向けMVPです。アップロードしたCSVは複数保存でき、保存済みCSVの切り替えと削除にも対応しています。TTS はブラウザから Google API を直接呼ばず、Cloudflare Worker 経由で実行します。
 
 ## 構成
 
@@ -8,7 +8,8 @@ CSVで読み込んだ英語フレーズを、ブラウザ上で1件ずつ表示�
 - TypeScript + Vite
 - IndexedDB にCSVファイル情報・フレーズ・進捗・設定を保存
 - CSVパースは `Papa Parse`
-- 静的ファイルとして Cloudflare Pages にデプロイ可能
+- Cloudflare Pages + Functions でデプロイ可能
+- TTS は `functions/api/tts.ts` から Google Text-to-Speech API を呼び出し
 
 ## 主な機能
 
@@ -17,7 +18,7 @@ CSVで読み込んだ英語フレーズを、ブラウザ上で1件ずつ表示�
 - 選択中CSVごとにフレーズ表示と前へ/次へ
 - 選択中CSVごとに進捗を保持
 - 選択中CSVを削除
-- Google Cloud Text-to-Speech API による音声再生
+- Cloudflare Worker 経由の Google Text-to-Speech 音声再生
 - 再生速度とレコード間インターバル設定の保存
 
 ## ファイル構成
@@ -31,6 +32,9 @@ app/
   README.md
   public/
     sample-phrases.csv
+  functions/
+    api/
+      tts.ts
   src/
     main.ts
     db.ts
@@ -44,11 +48,15 @@ app/
 
 ## ローカル起動方法
 
+フロントエンドだけ確認する場合:
+
 ```bash
 cd app
 npm install
 npm run dev
 ```
+
+TTS まで含めて Cloudflare 互換で確認する場合は、Cloudflare Pages Functions を有効にしたローカル実行環境を使ってください。
 
 ## ビルド方法
 
@@ -57,20 +65,6 @@ cd app
 npm run build
 ```
 
-## Google Cloud Text-to-Speech API キー設定
-
-### 方法1: `.env.local` を使う
-
-`app/.env.local` を作成して、以下を設定してください。
-
-```bash
-VITE_GOOGLE_TTS_API_KEY=your_google_cloud_api_key
-```
-
-### 方法2: 画面入力欄を使う
-
-アプリ上部の `Google TTS APIキー` 入力欄に、必要なときだけ貼り付けても使えます。この値は IndexedDB には保存しません。
-
 ## Google Cloud 側の準備
 
 1. Google Cloud でプロジェクトを作成
@@ -78,14 +72,15 @@ VITE_GOOGLE_TTS_API_KEY=your_google_cloud_api_key
 3. APIキーを作成
 4. 必要に応じてAPIキーの利用元制限を設定
 
-## Cloudflare Pages へのデプロイ方法
+## Cloudflare Pages / Worker 追加手順
 
 1. この `app` ディレクトリをGitリポジトリに含めます。
 2. Cloudflare Pages で対象リポジトリを接続します。
 3. Build command に `npm run build` を設定します。
 4. Build output directory に `dist` を設定します。
-5. Environment Variables に `VITE_GOOGLE_TTS_API_KEY` を追加します。
-6. デプロイを実行します。
+5. `functions/api/tts.ts` を Pages Functions として同時にデプロイします。
+6. Cloudflare Pages の Environment Variables に `GOOGLE_API_KEY` を追加します。
+7. デプロイ後、フロントエンドは同一オリジンの `/api/tts` を呼び出します。
 
 ## CSV仕様
 
@@ -114,5 +109,4 @@ VITE_GOOGLE_TTS_API_KEY=your_google_cloud_api_key
 
 - このMVPでは自動再生は未実装です。
 - 音声キャッシュは未実装ですが、`src/tts.ts` を分離しているため後から追加しやすい構成です。
-- フロントエンドから直接 Google Cloud Text-to-Speech API を呼ぶため、APIキーは利用者に見える形になります。
-- 本番ではAPIキー保護のため Cloudflare Workers などのプロキシ利用を推奨します。
+- APIキーはブラウザへ埋め込まれず、Cloudflare 側の `GOOGLE_API_KEY` 環境変数から Worker が利用します。

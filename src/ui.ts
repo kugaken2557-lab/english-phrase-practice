@@ -18,7 +18,6 @@ export function getUiElements() {
     savedFilesSelect: requireElement<HTMLSelectElement>("#savedFilesSelect"),
     selectedFileLabel: requireElement<HTMLElement>("#selectedFileLabel"),
     deleteFileButton: requireElement<HTMLButtonElement>("#deleteFileButton"),
-    apiKeyInput: requireElement<HTMLInputElement>("#apiKey"),
     playbackSpeedInput: requireElement<HTMLInputElement>("#playbackSpeed"),
     playbackSpeedValue: requireElement<HTMLElement>("#playbackSpeedValue"),
     recordIntervalInput: requireElement<HTMLInputElement>("#recordInterval"),
@@ -109,4 +108,3 @@ export function clearMessages(elements: UiElements): void {
   setStatus(elements, "");
   setError(elements, "");
 }
-

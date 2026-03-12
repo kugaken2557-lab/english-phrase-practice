@@ -13,5 +13,5 @@
     "lib": ["DOM", "DOM.Iterable", "ES2020"],
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "functions/**/*.ts"]
 }
