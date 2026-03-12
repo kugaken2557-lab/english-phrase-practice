@@ -1,0 +1,87 @@
+﻿<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Phrase Practice</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>English Phrase Practice</h1>
+          <p class="subtitle">CSVで読み込んだフレーズを、1件ずつ音声付きで練習できます。</p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel controls-panel">
+          <div class="field-group">
+            <label for="csvFile">CSVアップロード</label>
+            <input id="csvFile" type="file" accept=".csv,text/csv" />
+            <p class="helper-text">アップロードしたCSVは保存され、新規ファイルとして追加されます。</p>
+          </div>
+
+          <div class="field-group">
+            <label for="savedFilesSelect">保存済みCSV</label>
+            <select id="savedFilesSelect"></select>
+            <p id="selectedFileLabel" class="helper-text">選択中: なし</p>
+          </div>
+
+          <div class="button-row secondary-row">
+            <button id="deleteFileButton" type="button" class="secondary-button">選択中CSVを削除</button>
+          </div>
+
+          <div class="field-group">
+            <label for="apiKey">Google TTS APIキー</label>
+            <input
+              id="apiKey"
+              type="password"
+              autocomplete="off"
+              placeholder="未設定なら .env の VITE_GOOGLE_TTS_API_KEY を利用"
+            />
+            <p class="helper-text">この入力値はブラウザ保存しません。必要な場合だけ貼り付けて使えます。</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="playbackSpeed">再生速度</label>
+              <input id="playbackSpeed" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <p id="playbackSpeedValue" class="helper-text">1.0x</p>
+            </div>
+
+            <div class="field-group">
+              <label for="recordInterval">インターバル</label>
+              <input id="recordInterval" type="range" min="0" max="10" step="1" value="0" />
+              <p id="recordIntervalValue" class="helper-text">0秒</p>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="prevButton" type="button">前へ</button>
+            <button id="playButton" type="button">再生</button>
+            <button id="nextButton" type="button">次へ</button>
+          </div>
+
+          <div class="status-block">
+            <p id="progressLabel" class="helper-text">0 / 0</p>
+            <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+            <p id="errorMessage" class="error-message" role="alert"></p>
+          </div>
+        </section>
+
+        <section class="panel phrase-panel">
+          <p id="phraseEmptyState" class="empty-state">
+            CSVを読み込むか、保存済みCSVを選択すると、ここに英語フレーズと日本語訳を表示します。
+          </p>
+
+          <div id="phraseCard" class="phrase-card hidden">
+            <p id="englishText" class="english-text"></p>
+            <p id="japaneseText" class="japanese-text"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
